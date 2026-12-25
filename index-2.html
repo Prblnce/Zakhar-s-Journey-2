@@ -7,24 +7,29 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #12141a;
+      background: #0d1017;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
     }
+    /* Вертикальный контейнер формата Subway Surfers */
     #game-container {
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
+      max-width: 540px;
+      background: #1a202c;
       overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
     }
     canvas {
       display: block;
@@ -33,34 +38,38 @@
     }
     #hud {
       position: absolute;
-      top: 14px;
-      left: 16px;
-      right: 16px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 8px;
       pointer-events: none;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.85);
       z-index: 10;
     }
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .badge {
-      background: rgba(18, 20, 26, 0.78);
-      padding: 8px 14px;
+      background: rgba(15, 18, 25, 0.8);
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: clamp(14px, 2vw, 18px);
+      font-size: 15px;
       font-weight: 700;
       border: 1px solid rgba(255,255,255,0.18);
     }
     #city-banner {
+      align-self: center;
       color: #ff9d2e;
-      font-size: clamp(16px, 2.3vw, 22px);
+      font-size: 17px;
+      padding: 6px 16px;
     }
     #controls-bar {
       pointer-events: auto;
-      display: flex;
-      gap: 8px;
     }
     button, .file-label {
       background: #ff6b00;
@@ -68,7 +77,7 @@
       border: none;
       padding: 8px 14px;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s, background 0.2s;
@@ -79,31 +88,31 @@
     #overlay {
       position: absolute;
       inset: 0;
-      background: rgba(12, 15, 22, 0.84);
+      background: rgba(12, 15, 22, 0.86);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
       z-index: 20;
     }
     #overlay h1 {
-      font-size: clamp(28px, 5vw, 46px);
+      font-size: 32px;
       color: #ff7b00;
       margin-bottom: 12px;
       letter-spacing: 1px;
+      line-height: 1.2;
     }
     #overlay p {
-      font-size: clamp(15px, 2.4vw, 19px);
+      font-size: 16px;
       color: #e2e8f0;
-      margin-bottom: 22px;
-      max-width: 600px;
+      margin-bottom: 24px;
       line-height: 1.5;
     }
     #start-btn {
-      font-size: 22px;
-      padding: 14px 40px;
+      font-size: 20px;
+      padding: 14px 36px;
     }
     .extra-controls {
       margin-top: 16px;
@@ -126,18 +135,20 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div class="badge">Z4X4R | Очки: <span id="score">0</span> | Red Bull: <span id="cans">0</span></div>
-    <div class="badge" id="city-banner">Санкт-Петербург</div>
-    <div id="controls-bar">
-      <button id="music-btn">Музыка: ВКЛ</button>
+    <div class="hud-top-row">
+      <div class="badge">Z4X4R: <span id="score">0</span> | RB: <span id="cans">0</span></div>
+      <div id="controls-bar">
+        <button id="music-btn">Музыка: ВКЛ</button>
+      </div>
     </div>
+    <div class="badge" id="city-banner">Санкт-Петербург</div>
   </div>
 
   <div id="overlay">
-    <h1>Z4X4R 3D: ВЕЛОПРОБЕГ</h1>
-    <p>3 полосы движения! Объезжай «Хейтеров», перепрыгивай через них и лови баночки Red Bull в воздухе.<br>
-    ПК: <b>Стрелки Влево / Вправо / Вверх</b> или <b>A / D / Пробел</b><br>
-    Телефон: <b>Свайпы влево, вправо и вверх</b></p>
+    <h1>Z4X4R 3D:<br>ВЕЛОПРОБЕГ</h1>
+    <p>Объезжай «Хейтеров» по 3 полосам, перепрыгивай через них и лови баночки Red Bull.<br><br>
+    Телефон: <b>Свайпы влево, вправо и вверх</b><br>
+    ПК: <b>Стрелки / A, D, Пробел</b></p>
     <button id="start-btn">ПОЕХАЛИ!</button>
     <div class="extra-controls">
       <label class="file-label">
@@ -151,6 +162,7 @@
 <audio id="local-audio" src="zakhar.mp3" loop preload="none"></audio>
 
 <script>
+const container = document.getElementById('game-container');
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const scoreEl = document.getElementById('score');
@@ -163,21 +175,20 @@ const localAudio = document.getElementById('local-audio');
 const mp3Input = document.getElementById('mp3-input');
 
 function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  canvas.width = container.clientWidth;
+  canvas.height = container.clientHeight;
 }
 window.addEventListener('resize', resize);
 resize();
 
-// Настройки высокой камеры (вид сверху-сзади как в Subway Surfers)
-const FOCAL_LENGTH = 360;
-const CAMERA_Y = 335;      // Камера поднята значительно выше над трассой
-const CAMERA_Z = -240;     // Камера отведена дальше назад
-const HORIZON_RATIO = 0.26; // Линия горизонта поднята выше для глубокого обзора дороги
-const MAX_Z = 2500;
-const LANE_WIDTH = 140;
+// Настройки высокой камеры с наклоном вниз на дорогу (портретный 3D-вид как в Subway Surfers)
+const CAMERA_Y = 560;          // Высоко над дорогой
+const CAMERA_Z = -310;         // Отведена назад за спину героя
+const CAMERA_PITCH = 0.25;     // Угол наклона камеры вниз (смотрим на полотно дороги, а не в небо)
+const MAX_Z = 2800;
+const LANE_WIDTH = 122;
 
-const BASE_SPEED = 9.5;
+const BASE_SPEED = 9.2;
 const GRAVITY = 0.68;
 const JUMP_FORCE = 16.5;
 
@@ -196,29 +207,29 @@ mp3Input.addEventListener('change', (e) => {
     if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
     customAudioUrl = URL.createObjectURL(file);
     localAudio.src = customAudioUrl;
-    e.target.parentElement.childNodes[0].textContent = 'Трек выбран: ' + file.name.slice(0, 18) + ' ';
+    e.target.parentElement.childNodes[0].textContent = 'Трек: ' + file.name.slice(0, 16) + ' ';
   }
 });
 
 const locations = [
-  { name: 'Санкт-Петербург', skyTop: '#4a7c9b', skyBot: '#b8d4e3', road: '#3a3e45', side: '#586f6b', type: 'spb' },
-  { name: 'Леса Валдая', skyTop: '#3e8989', skyBot: '#a8dadc', road: '#4a4238', side: '#2d5a27', type: 'forest' },
-  { name: 'Москва', skyTop: '#457b9d', skyBot: '#cce3de', road: '#36393f', side: '#6c757d', type: 'moscow' },
-  { name: 'Минск', skyTop: '#5c9ead', skyBot: '#d8e2dc', road: '#3b4046', side: '#52796f', type: 'minsk' },
-  { name: 'Кавказские горы', skyTop: '#2b5876', skyBot: '#a1c4fd', road: '#4f545c', side: '#6b705c', type: 'mountains' },
-  { name: 'Сочи', skyTop: '#0077b6', skyBot: '#90e0ef', road: '#3d405b', side: '#386641', type: 'sochi' },
-  { name: 'Стамбул', skyTop: '#e07a5f', skyBot: '#f2cc8f', road: '#463f3a', side: '#8a817c', type: 'istanbul' },
-  { name: 'Гималаи', skyTop: '#1d3557', skyBot: '#a8dadc', road: '#52575d', side: '#8d99ae', type: 'mountains' },
-  { name: 'Дели', skyTop: '#f4a261', skyBot: '#e9c46a', road: '#54473f', side: '#bc6c25', type: 'delhi' },
-  { name: 'Джунгли Юго-Восточной Азии', skyTop: '#2a9d8f', skyBot: '#b5e48c', road: '#3f372c', side: '#1b4332', type: 'forest' },
-  { name: 'Бангкок', skyTop: '#ff9f1c', skyBot: '#ffbf69', road: '#383b42', side: '#6d597a', type: 'bangkok' }
+  { name: 'Санкт-Петербург', skyTop: '#4a7c9b', skyBot: '#b8d4e3', road: '#363a42', side: '#526864', type: 'spb' },
+  { name: 'Леса Валдая', skyTop: '#3e8989', skyBot: '#a8dadc', road: '#463f36', side: '#2b5425', type: 'forest' },
+  { name: 'Москва', skyTop: '#457b9d', skyBot: '#cce3de', road: '#33363c', side: '#646d75', type: 'moscow' },
+  { name: 'Минск', skyTop: '#5c9ead', skyBot: '#d8e2dc', road: '#383d44', side: '#4c7066', type: 'minsk' },
+  { name: 'Кавказские горы', skyTop: '#2b5876', skyBot: '#a1c4fd', road: '#4a4f57', side: '#616653', type: 'mountains' },
+  { name: 'Сочи', skyTop: '#0077b6', skyBot: '#90e0ef', road: '#383b54', side: '#335c3b', type: 'sochi' },
+  { name: 'Стамбул', skyTop: '#e07a5f', skyBot: '#f2cc8f', road: '#423b36', side: '#7d746f', type: 'istanbul' },
+  { name: 'Гималаи', skyTop: '#1d3557', skyBot: '#a8dadc', road: '#4c5157', side: '#808c9e', type: 'mountains' },
+  { name: 'Дели', skyTop: '#f4a261', skyBot: '#e9c46a', road: '#4d413a', side: '#ab6120', type: 'delhi' },
+  { name: 'Джунгли Юго-Восточной Азии', skyTop: '#2a9d8f', skyBot: '#b5e48c', road: '#3a3228', side: '#183b2c', type: 'forest' },
+  { name: 'Бангкок', skyTop: '#ff9f1c', skyBot: '#ffbf69', road: '#34373e', side: '#624f6e', type: 'bangkok' }
 ];
 
 const player = {
   lane: 0,
   x: 0,
   y: 0,
-  z: 140,
+  z: 190,
   vy: 0,
   isGrounded: true,
   wheelAngle: 0,
@@ -345,22 +356,38 @@ canvas.addEventListener('touchend', (e) => {
   const dx = e.changedTouches[0].screenX - touchStartX;
   const dy = e.changedTouches[0].screenY - touchStartY;
   if (Math.abs(dx) > Math.abs(dy)) {
-    if (dx > 25) moveRight();
-    else if (dx < -25) moveLeft();
+    if (dx > 22) moveRight();
+    else if (dx < -22) moveLeft();
   } else {
-    if (dy < -25) jump();
+    if (dy < -22) jump();
   }
 }, { passive: true });
 
 startBtn.addEventListener('click', resetGame);
 
+// 3D-проекция с полноценным наклоном камеры вниз (pitch) и адаптацией под вертикальный экран
 function project(x, y, z) {
-  const dz = z - CAMERA_Z;
-  const scale = FOCAL_LENGTH / Math.max(dz, 10);
-  const horizonY = canvas.height * HORIZON_RATIO;
+  const relY = y - CAMERA_Y;
+  const relZ = z - CAMERA_Z;
+
+  const cosP = Math.cos(CAMERA_PITCH);
+  const sinP = Math.sin(CAMERA_PITCH);
+
+  // Поворот координат камеры вниз на дорогу
+  const camY = relY * cosP + relZ * sinP;
+  const camZ = -relY * sinP + relZ * cosP;
+
+  const focal = canvas.width * 0.88;
+  const scale = focal / Math.max(camZ, 20);
   const screenX = canvas.width / 2 + x * scale;
-  const screenY = horizonY + (CAMERA_Y - y) * scale;
-  return { x: screenX, y: screenY, scale };
+  const screenY = canvas.height * 0.44 - camY * scale;
+
+  return { x: screenX, y: screenY, scale, camZ };
+}
+
+function getHorizonY() {
+  const focal = canvas.width * 0.88;
+  return canvas.height * 0.44 - focal * Math.tan(CAMERA_PITCH);
 }
 
 function getCurrentLocation() {
@@ -383,7 +410,7 @@ function resetGame() {
   obstacles = [];
   pickups = [];
   scenery = [];
-  for (let z = 120; z < MAX_Z; z += 180) {
+  for (let z = 60; z < MAX_Z; z += 190) {
     spawnSceneryRow(z);
   }
   spawnTimer = 45;
@@ -397,10 +424,10 @@ function spawnSceneryRow(zPos) {
   [-1, 1].forEach((side) => {
     scenery.push({
       side,
-      x: side * (LANE_WIDTH * 1.9 + 75 + Math.random() * 65),
+      x: side * (LANE_WIDTH * 1.85 + 65 + Math.random() * 55),
       z: zPos,
-      h: 140 + Math.random() * 150,
-      w: 85 + Math.random() * 55,
+      h: 150 + Math.random() * 160,
+      w: 80 + Math.random() * 50,
       variant: Math.floor(Math.random() * 3)
     });
   });
@@ -419,11 +446,11 @@ function spawnWave() {
     });
   }
 
-  if (Math.random() < 0.78) {
+  if (Math.random() < 0.8) {
     const canLane = Math.random() < 0.55 ? shuffled[0] : shuffled[shuffled.length - 1];
     pickups.push({
       lane: canLane,
-      y: 78,
+      y: 82,
       z: MAX_Z,
       phase: Math.random() * Math.PI * 2
     });
@@ -431,20 +458,23 @@ function spawnWave() {
 }
 
 function drawWorld(loc) {
-  const horizonY = canvas.height * HORIZON_RATIO;
+  const horizonY = Math.max(0, getHorizonY());
 
+  // Небо в верхней части кадра
   const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
   skyGrad.addColorStop(0, loc.skyTop);
   skyGrad.addColorStop(1, loc.skyBot);
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, canvas.width, horizonY);
 
+  // Обочины по бокам от трассы
   ctx.fillStyle = loc.side;
   ctx.fillRect(0, horizonY, canvas.width, canvas.height - horizonY);
 
-  const roadHalfW = LANE_WIDTH * 1.62;
-  const nearLeft = project(-roadHalfW, 0, CAMERA_Z + 20);
-  const nearRight = project(roadHalfW, 0, CAMERA_Z + 20);
+  // Полотно дороги (3 полосы)
+  const roadHalfW = LANE_WIDTH * 1.6;
+  const nearLeft = project(-roadHalfW, 0, CAMERA_Z + 120);
+  const nearRight = project(roadHalfW, 0, CAMERA_Z + 120);
   const farLeft = project(-roadHalfW, 0, MAX_Z);
   const farRight = project(roadHalfW, 0, MAX_Z);
 
@@ -457,7 +487,8 @@ function drawWorld(loc) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = '#d8dee9';
+  // Бордюры
+  ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(nearLeft.x, nearLeft.y);
@@ -466,15 +497,16 @@ function drawWorld(loc) {
   ctx.lineTo(farRight.x, farRight.y);
   ctx.stroke();
 
-  const stripeSpacing = 140;
+  // Разделители полос
+  const stripeSpacing = 150;
   const offset = distance % stripeSpacing;
   [-LANE_WIDTH * 0.5, LANE_WIDTH * 0.5].forEach((divX) => {
-    for (let z = CAMERA_Z + 40 - offset; z < MAX_Z; z += stripeSpacing) {
-      if (z < CAMERA_Z + 25) continue;
+    for (let z = CAMERA_Z + 140 - offset; z < MAX_Z; z += stripeSpacing) {
+      if (z < CAMERA_Z + 125) continue;
       const p1 = project(divX, 0, z);
-      const p2 = project(divX, 0, z + 65);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-      ctx.lineWidth = Math.max(1.5, 5 * p1.scale);
+      const p2 = project(divX, 0, z + 70);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.lineWidth = Math.max(2, 6 * p1.scale);
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
@@ -486,7 +518,7 @@ function drawWorld(loc) {
 function drawSceneryItem(item, loc) {
   const p = project(item.x, 0, item.z);
   const s = p.scale;
-  if (s <= 0) return;
+  if (s <= 0 || p.camZ < 60) return;
 
   const w = item.w * s;
   const h = item.h * s;
@@ -522,10 +554,8 @@ function drawSceneryItem(item, loc) {
     ctx.fillRect(x, y - h, w, h);
 
     ctx.fillStyle = 'rgba(255, 225, 130, 0.55)';
-    const cols = 3;
-    const rows = 4;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 3; c++) {
         ctx.fillRect(
           x + w * (0.18 + c * 0.26),
           y - h * (0.85 - r * 0.19),
@@ -549,15 +579,16 @@ function drawHater(obs) {
   const worldX = obs.lane * LANE_WIDTH;
   const p = project(worldX, 0, obs.z);
   const s = p.scale;
-  if (s <= 0) return;
+  if (s <= 0 || p.camZ < 60) return;
 
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.scale(s, s);
+  ctx.scale(s * 1.12, s * 1.12);
 
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  // Тень на дороге
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
   ctx.beginPath();
-  ctx.ellipse(0, 0, 48, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 48, 16, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (obs.pose === 0) {
@@ -604,7 +635,8 @@ function drawHater(obs) {
     ctx.fill();
   }
 
-  ctx.font = '900 28px -apple-system, BlinkMacSystemFont, Segoe UI, Arial';
+  // Крупная яркая подпись «Хейтер»
+  ctx.font = '900 30px -apple-system, BlinkMacSystemFont, Segoe UI, Arial';
   ctx.textAlign = 'center';
   ctx.lineWidth = 6;
   ctx.strokeStyle = '#12141a';
@@ -621,18 +653,18 @@ function drawRedBull(can) {
   const pGround = project(worldX, 0, can.z);
   const p = project(worldX, can.y + floatOffset, can.z);
   const s = p.scale;
-  if (s <= 0) return;
+  if (s <= 0 || p.camZ < 60) return;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
   ctx.beginPath();
-  ctx.ellipse(pGround.x, pGround.y, 18 * pGround.scale, 7 * pGround.scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(pGround.x, pGround.y, 18 * pGround.scale, 8 * pGround.scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.scale(s, s);
+  ctx.scale(s * 1.15, s * 1.15);
 
   ctx.fillStyle = 'rgba(0, 195, 255, 0.28)';
   ctx.beginPath();
@@ -657,15 +689,15 @@ function drawPlayer() {
   const s = p.scale;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
   ctx.beginPath();
-  ctx.ellipse(pGround.x, pGround.y, 34 * pGround.scale, 14 * pGround.scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(pGround.x, pGround.y, 34 * pGround.scale, 15 * pGround.scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.scale(s * 1.15, s * 1.15);
+  ctx.scale(s * 1.25, s * 1.25);
   ctx.rotate(player.tilt);
 
   if (player.boostTimer > 0) {
@@ -800,7 +832,7 @@ function gameOver() {
   gameRunning = false;
   stopMusic();
   overlay.style.display = 'flex';
-  overlay.querySelector('h1').textContent = 'ХЕЙТЕР ПОМЕШАЛ!';
+  overlay.querySelector('h1').innerHTML = 'ХЕЙТЕР ПОМЕШАЛ!';
   overlay.querySelector('p').innerHTML = `Z4X4R набрал <b>${Math.floor(score)}</b> очков и собрал <b>${cansCollected}</b> баночек Red Bull!`;
   startBtn.textContent = 'ЕЩЁ РАЗ!';
 }
@@ -843,11 +875,11 @@ function loop() {
 
   for (let i = scenery.length - 1; i >= 0; i--) {
     scenery[i].z -= currentSpeed;
-    if (scenery[i].z < CAMERA_Z + 10) {
+    if (scenery[i].z < CAMERA_Z + 60) {
       scenery.splice(i, 1);
     }
   }
-  if (scenery.length < 24) {
+  if (scenery.length < 26) {
     spawnSceneryRow(MAX_Z);
   }
 
@@ -864,13 +896,13 @@ function loop() {
     obs.z -= currentSpeed;
 
     const zDiff = Math.abs(obs.z - player.z);
-    const sameLane = Math.abs(obs.lane * LANE_WIDTH - player.x) < 55;
+    const sameLane = Math.abs(obs.lane * LANE_WIDTH - player.x) < 52;
     if (zDiff < 36 && sameLane && player.y < 32) {
       gameOver();
       return;
     }
 
-    if (obs.z < CAMERA_Z + 10) {
+    if (obs.z < CAMERA_Z + 60) {
       obstacles.splice(i, 1);
       score += 15;
     } else {
@@ -883,7 +915,7 @@ function loop() {
     can.z -= currentSpeed;
 
     const zDiff = Math.abs(can.z - player.z);
-    const sameLane = Math.abs(can.lane * LANE_WIDTH - player.x) < 60;
+    const sameLane = Math.abs(can.lane * LANE_WIDTH - player.x) < 58;
     const yDiff = Math.abs(can.y - (player.y + 45));
 
     if (zDiff < 45 && sameLane && yDiff < 55) {
@@ -895,7 +927,7 @@ function loop() {
       continue;
     }
 
-    if (can.z < CAMERA_Z + 10) {
+    if (can.z < CAMERA_Z + 60) {
       pickups.splice(i, 1);
     } else {
       renderList.push({ z: can.z, draw: () => drawRedBull(can) });
